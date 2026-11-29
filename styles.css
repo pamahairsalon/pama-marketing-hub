@@ -675,3 +675,59 @@ body{font-size:16px;line-height:1.75}
   .posting-section .copy-button,
   .care-section .copy-button{min-height:42px;font-size:13px}
 }
+
+
+/* Trend article thumbnails */
+.trend-topic{
+  overflow:hidden;
+  padding:22px;
+}
+.trend-thumb{
+  position:relative;
+  display:block;
+  width:calc(100% + 44px);
+  height:190px;
+  margin:-22px -22px 18px;
+  overflow:hidden;
+  background:#e8ece6;
+}
+.trend-thumb-link{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.trend-thumb img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 42%;
+  transition:transform .35s ease;
+}
+.trend-thumb-link:hover img{transform:scale(1.035)}
+.trend-thumb figcaption{
+  position:absolute;
+  right:9px;
+  bottom:9px;
+  margin:0;
+  padding:5px 8px;
+  border-radius:2px;
+  background:rgba(35,53,47,.72);
+  color:#fff;
+  font:10px/1.4 var(--sans);
+  letter-spacing:.2px;
+}
+.trend-thumb figcaption a{
+  color:#fff;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.trend-thumb figcaption a:hover{color:#f1d789}
+@media(max-width:650px){
+  .trend-topic{padding:19px}
+  .trend-thumb{
+    width:calc(100% + 38px);
+    height:185px;
+    margin:-19px -19px 16px;
+  }
+}
