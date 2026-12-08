@@ -1603,3 +1603,83 @@ body{font-size:16px;line-height:1.75}
   .trend-editorial-panel .trend-korean-label{left:14px;top:12px;font-size:6px}
   .trend-editorial-panel .trend-korean-caption{left:14px;bottom:13px;font-size:12px}
 }
+
+
+/* FINAL FIX — one full-width Pantone image, individual thumbnails inside each topic card */
+.trend-feature-banner{
+  display:block !important;
+  position:relative !important;
+  width:100% !important;
+  max-width:1180px !important;
+  height:auto !important;
+  min-height:0 !important;
+  aspect-ratio:1799 / 475 !important;
+  margin:28px auto 42px !important;
+  overflow:hidden !important;
+  background:#83d3d1 !important;
+  isolation:isolate;
+}
+.trend-feature-banner img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+.trend-feature-banner::after{display:none !important}
+.trend-topic-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch;
+  gap:18px !important;
+}
+.trend-topic{
+  min-width:0;
+  overflow:hidden;
+}
+.trend-topic .trend-thumb{
+  position:relative;
+  display:block;
+  width:calc(100% + 44px);
+  height:220px;
+  margin:-22px -22px 18px;
+  overflow:hidden;
+  background:#e8ece6;
+}
+.trend-topic .trend-thumb-link{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.trend-topic .trend-thumb img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.trend-topic .trend-thumb figcaption{
+  position:absolute;
+  right:9px;
+  bottom:9px;
+  margin:0;
+  padding:5px 8px;
+  background:rgba(35,53,47,.76);
+  color:#fff;
+  font:10px/1.4 var(--sans);
+}
+.trend-topic .trend-thumb figcaption a{color:#fff;text-decoration:underline}
+@media(max-width:650px){
+  .trend-feature-banner{
+    width:100% !important;
+    max-width:none !important;
+    aspect-ratio:1799 / 475 !important;
+    margin:20px auto 30px !important;
+  }
+  .trend-topic-grid{grid-template-columns:1fr !important;gap:14px !important}
+  .trend-topic .trend-thumb{
+    width:calc(100% + 38px);
+    height:205px;
+    margin:-19px -19px 16px;
+  }
+}
