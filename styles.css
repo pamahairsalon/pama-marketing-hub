@@ -1243,3 +1243,110 @@ body{font-size:16px;line-height:1.75}
     letter-spacing:.25px;
   }
 }
+
+
+/* Trend hero: split Pantone color story and Korean hairstyle inspiration */
+.trend-feature-banner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  width:100%;
+  max-width:1010px;
+  height:auto;
+  aspect-ratio: 2.05 / 1;
+  margin:28px auto 42px;
+  overflow:hidden;
+  background:#dcefeb;
+  isolation:isolate;
+}
+.trend-feature-banner::after{display:none}
+.trend-feature-panel{
+  position:relative;
+  display:flex;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  text-decoration:none;
+}
+.trend-aqua-panel{
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:clamp(22px,4vw,58px);
+  color:#234a47;
+  background:
+    radial-gradient(ellipse at 88% 20%,rgba(255,255,255,.7),transparent 38%),
+    linear-gradient(135deg,#8ed8d8 0%,#c5eeee 52%,#74c8ca 100%);
+}
+.trend-aqua-kicker{
+  position:relative;z-index:1;
+  margin-bottom:clamp(10px,1.4vw,20px);
+  font:700 clamp(9px,1vw,13px)/1.4 var(--sans);
+  letter-spacing:2px;
+}
+.trend-aqua-panel strong{
+  position:relative;z-index:1;
+  font:500 clamp(34px,5vw,66px)/.92 var(--serif);
+  letter-spacing:-1px;
+}
+.trend-aqua-code{
+  position:relative;z-index:1;
+  margin-top:clamp(10px,1.5vw,20px);
+  font:500 clamp(9px,1vw,13px)/1.5 var(--sans);
+  letter-spacing:2px;
+}
+.trend-aqua-caption{
+  position:relative;z-index:1;
+  margin-top:clamp(12px,2vw,26px);
+  color:#356b68;
+  font:500 clamp(11px,1.25vw,16px)/1.5 var(--sans);
+  letter-spacing:1px;
+}
+.trend-aqua-orbit{
+  position:absolute;display:block;pointer-events:none;
+  width:72%;aspect-ratio:1;border:1px solid rgba(255,255,255,.65);
+  border-radius:50%;right:-28%;bottom:-58%;
+}
+.trend-aqua-orbit-two{
+  width:95%;right:-48%;bottom:-72%;
+  border-color:rgba(255,255,255,.38);
+}
+.trend-korean-panel{background:#e8e2dc}
+.trend-korean-panel img{
+  display:block;width:100%;height:100%;min-height:100%;
+  object-fit:cover;object-position:center 38%;
+  transition:transform .5s ease;
+}
+.trend-korean-panel:hover img{transform:scale(1.035)}
+.trend-korean-panel::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(34,42,39,.48),transparent 44%);
+}
+.trend-korean-label,.trend-korean-caption{
+  position:absolute;z-index:1;left:clamp(16px,2.2vw,30px);color:#fff;
+  text-shadow:0 1px 10px rgba(0,0,0,.22);
+}
+.trend-korean-label{
+  top:clamp(15px,2vw,26px);
+  font:600 clamp(8px,.9vw,12px)/1.4 var(--sans);
+  letter-spacing:2px;
+}
+.trend-korean-caption{
+  bottom:clamp(16px,2vw,28px);
+  font:500 clamp(16px,2.1vw,27px)/1.4 var(--serif);
+  letter-spacing:1px;
+}
+.trend-feature-panel:focus-visible{outline:3px solid #375B57;outline-offset:-5px}
+@media(max-width:680px){
+  .trend-feature-banner{
+    width:100%;max-width:none;aspect-ratio:1.45 / 1;
+    grid-template-columns: .88fr 1.12fr;
+    margin:22px auto 30px;
+  }
+  .trend-aqua-panel{padding:14px}
+  .trend-aqua-kicker{font-size:7px;letter-spacing:1px;margin-bottom:9px}
+  .trend-aqua-panel strong{font-size:clamp(25px,8vw,38px)}
+  .trend-aqua-code{font-size:7px;letter-spacing:1px;margin-top:8px}
+  .trend-aqua-caption{font-size:9px;margin-top:10px}
+  .trend-korean-label{left:10px;top:10px;font-size:6px;letter-spacing:1px}
+  .trend-korean-caption{left:10px;bottom:11px;font-size:13px}
+}
