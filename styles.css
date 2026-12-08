@@ -967,3 +967,15 @@ body{font-size:16px;line-height:1.75}
   .trend-dot{width:7px;height:7px}
   .trend-dot[aria-current="true"]{width:22px}
 }
+
+
+/* Reliable touch swipe behavior for the featured trend banner */
+#trendCarousel{
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+#trendCarousel.is-swiping{cursor:grabbing}
+#trendSlideCount[aria-live]{font-variant-numeric:tabular-nums}
+#trendSlideLabel,#trendSlideCount{transition:opacity .15s ease}
