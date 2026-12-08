@@ -86,6 +86,29 @@ careFilters.forEach(button => {
 
 filterContent(true);
 
+// Keep inspiration cards readable when a third-party image is unavailable.
+trendCards.forEach(card => {
+  const image = card.querySelector(".trend-thumb img");
+  const figure = image?.closest(".trend-thumb");
+  if (!image || !figure) return;
+
+  const showImageFallback = () => {
+    figure.classList.add("image-unavailable");
+    const link = image.closest("a");
+    if (link) link.setAttribute("aria-label", "圖片暫時無法載入，請查看髮型參考來源");
+    if (!figure.querySelector(".trend-image-fallback")) {
+      const fallback = document.createElement("span");
+      fallback.className = "trend-image-fallback";
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = "圖片暫時無法載入，請查看參考來源";
+      figure.appendChild(fallback);
+    }
+  };
+
+  image.addEventListener("error", showImageFallback, { once: true });
+  if (image.complete && image.naturalWidth === 0) showImageFallback();
+});
+
 const toast = document.querySelector("#toast");
 let toastTimer;
 document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
