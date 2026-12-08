@@ -141,6 +141,7 @@ const graphicCta = document.querySelector("#graphicCta");
 const graphicPhoto = document.querySelector("#graphicPhoto");
 const graphicCaption = document.querySelector("#graphicCaption");
 const graphicDownload = document.querySelector("#graphicDownload");
+const previewNote = document.querySelector(".preview-note");
 const graphicCopy = document.querySelector("#graphicCopy");
 const previewDimension = document.querySelector("#previewDimension");
 const graphicContext = graphicCanvas?.getContext("2d");
@@ -221,9 +222,17 @@ function wrapGraphicText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
     if (current) lines.push(current);
     if (paragraphIndex < paragraphs.length - 1) lines.push("");
   });
+  const truncated = lines.length > maxLines;
   const visibleLines = lines.slice(0, maxLines);
+  if (truncated && visibleLines.length) {
+    let lastLine = visibleLines[visibleLines.length - 1].replace(/\s+$/, "");
+    while (lastLine && ctx.measureText(lastLine + "…").width > maxWidth) {
+      lastLine = [...lastLine].slice(0, -1).join("");
+    }
+    visibleLines[visibleLines.length - 1] = lastLine + "…";
+  }
   visibleLines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
-  return y + visibleLines.length * lineHeight;
+  return { endY: y + visibleLines.length * lineHeight, truncated };
 }
 
 function drawPhotoCover(ctx, image, x, y, width, height) {
@@ -279,11 +288,17 @@ function renderGraphic() {
 
   ctx.fillStyle = "#294744";
   ctx.font = "500 48px 'Noto Serif TC', 'Songti TC', serif";
-  wrapGraphicText(ctx, graphicHeadline?.value || "分享你的專屬風格", 68, 254, 940, 62, 2);
+  const headlineLayout = wrapGraphicText(ctx, graphicHeadline?.value || "分享你的專屬風格", 68, 254, 940, 62, 2);
 
   ctx.fillStyle = "#78847B";
-  ctx.font = "24px 'Noto Sans TC', sans-serif";
-  wrapGraphicText(ctx, graphicSubtitle?.value || "", 70, 316, 930, 36, 1);
+  let subtitleSize = 24;
+  const subtitleText = graphicSubtitle?.value || "";
+  while (subtitleSize > 16) {
+    ctx.font = `${subtitleSize}px 'Noto Sans TC', sans-serif`;
+    if (ctx.measureText(subtitleText).width <= 930) break;
+    subtitleSize -= 1;
+  }
+  ctx.fillText(subtitleText, 70, 316);
 
   const imageY = 365;
   const imageHeight = isStory ? 900 : 490;
@@ -322,15 +337,29 @@ function renderGraphic() {
   ctx.fillText("PAMA / HAIR DESIGN", 68, bottomY);
   ctx.fillStyle = "#294744";
   ctx.font = "500 34px 'Noto Serif TC', 'Songti TC', serif";
-  const bodyEnd = wrapGraphicText(ctx, graphicBody?.value || "", 68, bottomY + 57, 920, 46, isStory ? 4 : 3);
+  const bodyLayout = wrapGraphicText(ctx, graphicBody?.value || "", 68, bottomY + 57, 920, 46, isStory ? 4 : 3);
 
   const ctaY = isStory ? 1690 : 1138;
   roundedPath(ctx, 68, ctaY - 42, 455, 62, 31);
   ctx.fillStyle = "#375B57";
   ctx.fill();
   ctx.fillStyle = "#FFF6E9";
-  ctx.font = "500 22px 'Noto Sans TC', sans-serif";
-  ctx.fillText(graphicCta?.value || "了解更多造型提案", 94, ctaY - 3);
+  const ctaText = graphicCta?.value || "了解更多造型提案";
+  let ctaSize = 22;
+  while (ctaSize > 14) {
+    ctx.font = `500 ${ctaSize}px 'Noto Sans TC', sans-serif`;
+    if (ctx.measureText(ctaText).width <= 405) break;
+    ctaSize -= 1;
+  }
+  ctx.fillText(ctaText, 94, ctaY - 3);
+
+  if (previewNote) {
+    const hasTruncation = headlineLayout.truncated || bodyLayout.truncated;
+    previewNote.textContent = hasTruncation
+      ? "部分主標題或補充文字較長，預覽以省略號標示未顯示內容；請縮短文字後再下載。照片僅在瀏覽器中處理。"
+      : "文字與照片會依你輸入的內容即時更新。下載後即可發布，建議再由設計師確認文字與作品資訊。";
+    previewNote.classList.toggle("has-overflow-warning", hasTruncation);
+  }
 
   ctx.fillStyle = "#9A9B8E";
   ctx.font = "16px Arial, sans-serif";
@@ -422,7 +451,7 @@ graphicDownload?.addEventListener("click", () => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     showGraphicToast("圖卡已下載！");
   }, "image/png");
 });
