@@ -5,6 +5,63 @@ const postFilters = [...document.querySelectorAll("[data-filter]")];
 const careFilters = [...document.querySelectorAll("[data-care-filter]")];
 const postGrid = document.querySelector("#postGrid");
 const careGrid = document.querySelector("#careGrid");
+const trendCarousel = document.querySelector("#trendCarousel");
+const trendPrev = document.querySelector("#trendPrev");
+const trendNext = document.querySelector("#trendNext");
+const trendSlideLabel = document.querySelector("#trendSlideLabel");
+const trendSlideCount = document.querySelector("#trendSlideCount");
+const trendDots = document.querySelector("#trendDots");
+const trendEmpty = document.querySelector("#trendEmpty");
+let currentTrendIndex = 0;
+
+function updateTrendCarousel(requestedIndex = 0) {
+  const visibleTrends = trendCards.filter(card => !card.hidden);
+
+  if (!visibleTrends.length) {
+    trendCards.forEach(card => {
+      card.classList.remove("is-active");
+      card.setAttribute("aria-hidden", "true");
+    });
+    if (trendEmpty) trendEmpty.hidden = false;
+    if (trendSlideLabel) trendSlideLabel.textContent = "找不到符合的話題";
+    if (trendSlideCount) trendSlideCount.textContent = "00 / 00";
+    if (trendPrev) trendPrev.disabled = true;
+    if (trendNext) trendNext.disabled = true;
+    if (trendDots) trendDots.replaceChildren();
+    return;
+  }
+
+  if (trendEmpty) trendEmpty.hidden = true;
+  const activeIndex = ((requestedIndex % visibleTrends.length) + visibleTrends.length) % visibleTrends.length;
+  const activeCard = visibleTrends[activeIndex];
+  currentTrendIndex = activeIndex;
+
+  trendCards.forEach(card => {
+    const isActive = card === activeCard;
+    card.classList.toggle("is-active", isActive);
+    card.setAttribute("aria-hidden", String(!isActive));
+  });
+
+  const category = activeCard.querySelector(".trend-topic-meta span")?.textContent?.trim() || "流行話題";
+  if (trendSlideLabel) trendSlideLabel.textContent = category;
+  if (trendSlideCount) trendSlideCount.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(visibleTrends.length).padStart(2, "0")}`;
+  if (trendPrev) trendPrev.disabled = visibleTrends.length < 2;
+  if (trendNext) trendNext.disabled = visibleTrends.length < 2;
+
+  if (trendDots) {
+    trendDots.replaceChildren();
+    visibleTrends.forEach((card, index) => {
+      const dot = document.createElement("button");
+      const heading = card.querySelector("h3")?.textContent?.trim() || `第 ${index + 1} 則話題`;
+      dot.type = "button";
+      dot.className = "trend-dot";
+      dot.setAttribute("aria-label", `查看第 ${index + 1} 則：${heading}`);
+      dot.setAttribute("aria-current", String(index === activeIndex));
+      dot.addEventListener("click", () => updateTrendCarousel(index));
+      trendDots.appendChild(dot);
+    });
+  }
+}
 
 let postCategory = "作品分享";
 let careCategory = "服務後關心";
@@ -25,6 +82,8 @@ function filterContent(resetScroll = true) {
   trendCards.forEach(card => {
     card.hidden = Boolean(query) && !card.innerText.toLocaleLowerCase().includes(query);
   });
+
+  updateTrendCarousel(0);
 
   const postCount = contentCards.filter(card => card.dataset.kind === "post" && !card.hidden).length;
   const careCount = contentCards.filter(card => card.dataset.kind === "care" && !card.hidden).length;
@@ -60,6 +119,19 @@ postFilters.forEach(button => button.addEventListener("click", () => {
   postCategory = button.dataset.filter;
   postFilters.forEach(item => item.classList.toggle("active", item === button));
   filterContent(true);
+
+trendPrev?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex - 1));
+trendNext?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex + 1));
+trendCarousel?.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    updateTrendCarousel(currentTrendIndex - 1);
+  }
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    updateTrendCarousel(currentTrendIndex + 1);
+  }
+});
 }));
 careFilters.forEach(button => button.addEventListener("click", () => {
   careCategory = button.dataset.careFilter;
