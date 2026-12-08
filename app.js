@@ -567,8 +567,9 @@ pamaPromptGenerate?.addEventListener("click",()=>{buildPamaPrompt();showGraphicT
 pamaPromptCopy?.addEventListener("click",async()=>{
  const text=pamaPromptResult?.value||"";
  if(!text.trim()){showGraphicToast("請先產生指令。");return;}
- try{await navigator.clipboard.writeText(text);showGraphicToast("指令已複製！接著開啟 ChatGPT 貼上即可。");}
- catch{pamaPromptResult?.focus();pamaPromptResult?.select();const copied=document.execCommand("copy");showGraphicToast(copied?"指令已複製！":"請手動選取指令複製。");}
+ const copied=await copyTextToClipboard(text);
+ if(!copied){pamaPromptResult?.focus();pamaPromptResult?.select();}
+ showGraphicToast(copied?"指令已複製！接著開啟 ChatGPT 貼上即可。":"請手動選取指令複製。");
 });
 pamaPromptReset?.addEventListener("click",()=>{
  if(pamaPromptTask)pamaPromptTask.value="work";
