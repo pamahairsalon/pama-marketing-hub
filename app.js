@@ -119,20 +119,44 @@ postFilters.forEach(button => button.addEventListener("click", () => {
   postCategory = button.dataset.filter;
   postFilters.forEach(item => item.classList.toggle("active", item === button));
   filterContent(true);
+}));
 
+careFilters.forEach(button => button.addEventListener("click", () => {
+  careCategory = button.dataset.careFilter;
+  careFilters.forEach(item => item.classList.toggle("active", item === button));
+  filterContent(true);
+}));
+
+// Keep carousel controls independent from content filters.
 trendPrev?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex - 1));
 trendNext?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex + 1));
 trendCarousel?.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") {
     event.preventDefault();
     updateTrendCarousel(currentTrendIndex - 1);
-  }
-  if (event.key === "ArrowRight") {
+  } else if (event.key === "ArrowRight") {
     event.preventDefault();
     updateTrendCarousel(currentTrendIndex + 1);
   }
 });
-}));
+
+// Swipe horizontally on touch and pen devices, without hijacking links or buttons.
+let trendPointerStart = null;
+trendCarousel?.addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" || event.button !== 0) return;
+  if (event.target.closest("a, button, input, textarea, select")) return;
+  trendPointerStart = { x: event.clientX, y: event.clientY };
+});
+trendCarousel?.addEventListener("pointerup", event => {
+  if (!trendPointerStart) return;
+  const deltaX = event.clientX - trendPointerStart.x;
+  const deltaY = event.clientY - trendPointerStart.y;
+  trendPointerStart = null;
+  if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+  updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
+});
+trendCarousel?.addEventListener("pointercancel", () => { trendPointerStart = null; });
+trendCarousel?.addEventListener("lostpointercapture", () => { trendPointerStart = null; });
 careFilters.forEach(button => button.addEventListener("click", () => {
   careCategory = button.dataset.careFilter;
   careFilters.forEach(item => item.classList.toggle("active", item === button));
