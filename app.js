@@ -2,6 +2,10 @@ const searchInput = document.querySelector("#contentSearch");
 const contentCards = [...document.querySelectorAll(".content-card, .care-card")];
 const trendCards = [...document.querySelectorAll(".trend-topic")];
 const trendEmpty = document.querySelector("#trendEmpty");
+const postGrid = document.querySelector("#postGrid");
+const careGrid = document.querySelector("#careGrid");
+const postFilters = [...document.querySelectorAll(".filter-button")];
+const careFilters = [...document.querySelectorAll(".care-filter")];
 let postCategory = "作品分享";
 let careCategory = "服務後關心";
 
@@ -11,9 +15,10 @@ function filterContent(resetScroll = true) {
   contentCards.forEach(card => {
     const category = card.dataset.category;
     const kind = card.dataset.kind;
-    const categoryMatch = kind === "post"
+    // A keyword search spans both content libraries; category filters apply again when search is cleared.
+    const categoryMatch = Boolean(query) || (kind === "post"
       ? (postCategory === "all" || category === postCategory)
-      : (careCategory === "all" || category === careCategory);
+      : (careCategory === "all" || category === careCategory));
     const searchMatch = !query || (card.dataset.search + " " + card.innerText).toLocaleLowerCase().includes(query);
     card.hidden = !(categoryMatch && searchMatch);
   });
@@ -22,7 +27,10 @@ function filterContent(resetScroll = true) {
     card.hidden = Boolean(query) && !card.textContent.toLocaleLowerCase().includes(query);
   });
 
-  if (trendEmpty) trendEmpty.hidden = trendCards.some(card => !card.hidden);
+  if (trendEmpty) {
+    trendEmpty.hidden = !query || trendCards.some(card => !card.hidden);
+    if (!trendEmpty.hidden) trendEmpty.textContent = "目前沒有符合的話題，請更換搜尋關鍵字。";
+  }
 
   const postCount = contentCards.filter(card => card.dataset.kind === "post" && !card.hidden).length;
   const careCount = contentCards.filter(card => card.dataset.kind === "care" && !card.hidden).length;
@@ -31,13 +39,13 @@ function filterContent(resetScroll = true) {
 
   if (postCountLabel) {
     postCountLabel.textContent = postCount
-      ? `此分類共有 ${postCount} 則發文話術，可在下方區域上下滑動瀏覽。`
-      : "目前沒有符合的發文內容，請更換分類或搜尋詞。";
+      ? (query ? `搜尋結果：${postCount} 則發文內容。` : `此分類共有 ${postCount} 則發文話術，可在下方區域上下滑動瀏覽。`)
+      : (query ? "沒有符合的發文內容。" : "目前沒有符合的發文內容，請更換分類或搜尋詞。");
   }
   if (careCountLabel) {
     careCountLabel.textContent = careCount
-      ? `此分類共有 ${careCount} 則關懷訊息，可在下方區域上下滑動瀏覽。`
-      : "目前沒有符合的關懷情境，請更換分類或搜尋詞。";
+      ? (query ? `搜尋結果：${careCount} 則顧客關懷內容。` : `此分類共有 ${careCount} 則關懷訊息，可在下方區域上下滑動瀏覽。`)
+      : (query ? "沒有符合的顧客關懷內容。" : "目前沒有符合的關懷情境，請更換分類或搜尋詞。");
   }
 
   if (resetScroll) {
@@ -54,56 +62,119 @@ searchInput?.addEventListener("keydown", event => {
   }
 });
 
-postFilters.forEach(button => button.addEventListener("click", () => {
-  postCategory = button.dataset.filter;
-  postFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
-}));
+postFilters.forEach(button => {
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => {
+    postCategory = button.dataset.filter;
+    postFilters.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    filterContent(true);
+  });
+});
 
-careFilters.forEach(button => button.addEventListener("click", () => {
-  careCategory = button.dataset.careFilter;
-  careFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
-}));
+careFilters.forEach(button => {
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => {
+    careCategory = button.dataset.careFilter;
+    careFilters.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    filterContent(true);
+  });
+});
 
 filterContent(true);
 
+// Keep inspiration cards readable when a third-party image is unavailable.
+trendCards.forEach(card => {
+  const image = card.querySelector(".trend-thumb img");
+  const figure = image?.closest(".trend-thumb");
+  if (!image || !figure) return;
+
+  const showImageFallback = () => {
+    figure.classList.add("image-unavailable");
+    const link = image.closest("a");
+    if (link) link.setAttribute("aria-label", "圖片暫時無法載入，請查看髮型參考來源");
+    if (!figure.querySelector(".trend-image-fallback")) {
+      const fallback = document.createElement("span");
+      fallback.className = "trend-image-fallback";
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = "圖片暫時無法載入，請查看參考來源";
+      figure.appendChild(fallback);
+    }
+  };
+
+  image.addEventListener("error", showImageFallback, { once: true });
+  if (image.complete && image.naturalWidth === 0) showImageFallback();
+});
+
 const toast = document.querySelector("#toast");
 let toastTimer;
-document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
-  const text = button.dataset.copy || "";
+async function copyTextToClipboard(value) {
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Continue to the selection-based fallback for older or restricted browsers.
+  }
+
+  const helper = document.createElement("textarea");
+  helper.value = value;
+  helper.setAttribute("readonly", "");
+  helper.setAttribute("aria-hidden", "true");
+  helper.style.position = "fixed";
+  helper.style.left = "-9999px";
+  helper.style.top = "0";
+  document.body.appendChild(helper);
+  helper.select();
   let copied = false;
   try {
-    await navigator.clipboard.writeText(text);
-    copied = true;
-  } catch {
-    const helper = document.createElement("textarea");
-    helper.value = text;
-    helper.setAttribute("readonly", "");
-    helper.style.position = "fixed";
-    helper.style.opacity = "0";
-    document.body.appendChild(helper);
-    helper.select();
     copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  } finally {
     helper.remove();
   }
-  toast.textContent = copied ? "已複製，可以貼到社群或訊息中囉！" : "複製未成功，請手動選取文字。";
-  toast.classList.add("show");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+  return copied;
+}
+
+document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+  const copied = await copyTextToClipboard(button.dataset.copy || "");
+  if (toast) {
+    toast.textContent = copied ? "已複製，可以貼到社群或訊息中囉！" : "複製未成功，請手動選取文字。";
+    toast.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+  }
 }));
 
 const menuButton = document.querySelector(".menu-toggle");
+const mainNav = document.querySelector("#mainNav");
+function closeMobileNav({returnFocus = false} = {}) {
+  mainNav?.classList.remove("mobile-open");
+  menuButton?.setAttribute("aria-expanded", "false");
+  menuButton?.setAttribute("aria-label", "開啟導覽選單");
+  if (returnFocus) menuButton?.focus();
+}
 menuButton?.addEventListener("click", () => {
-  const nav = document.querySelector("#mainNav");
   const expanded = menuButton.getAttribute("aria-expanded") === "true";
   menuButton.setAttribute("aria-expanded", String(!expanded));
-  nav?.classList.toggle("mobile-open", !expanded);
+  menuButton.setAttribute("aria-label", expanded ? "開啟導覽選單" : "關閉導覽選單");
+  mainNav?.classList.toggle("mobile-open", !expanded);
 });
-document.querySelectorAll("#mainNav a").forEach(link => link.addEventListener("click", () => {
-  document.querySelector("#mainNav")?.classList.remove("mobile-open");
-  menuButton?.setAttribute("aria-expanded", "false");
-}));
+mainNav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMobileNav()));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+    closeMobileNav({returnFocus: true});
+  }
+});
 
 // PAMA Graphic Maker — runs locally in the designer's browser.
 const graphicCanvas = document.querySelector("#graphicCanvas");
@@ -116,10 +187,12 @@ const graphicCta = document.querySelector("#graphicCta");
 const graphicPhoto = document.querySelector("#graphicPhoto");
 const graphicCaption = document.querySelector("#graphicCaption");
 const graphicDownload = document.querySelector("#graphicDownload");
+const previewNote = document.querySelector(".preview-note");
 const graphicCopy = document.querySelector("#graphicCopy");
 const previewDimension = document.querySelector("#previewDimension");
 const graphicContext = graphicCanvas?.getContext("2d");
 let graphicPhotoImage = null;
+let graphicPhotoLoadToken = 0;
 
 const graphicPresets = {
   work: {
@@ -195,9 +268,17 @@ function wrapGraphicText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
     if (current) lines.push(current);
     if (paragraphIndex < paragraphs.length - 1) lines.push("");
   });
+  const truncated = lines.length > maxLines;
   const visibleLines = lines.slice(0, maxLines);
+  if (truncated && visibleLines.length) {
+    let lastLine = visibleLines[visibleLines.length - 1].replace(/\s+$/, "");
+    while (lastLine && ctx.measureText(lastLine + "…").width > maxWidth) {
+      lastLine = [...lastLine].slice(0, -1).join("");
+    }
+    visibleLines[visibleLines.length - 1] = lastLine + "…";
+  }
   visibleLines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
-  return y + visibleLines.length * lineHeight;
+  return { endY: y + visibleLines.length * lineHeight, truncated };
 }
 
 function drawPhotoCover(ctx, image, x, y, width, height) {
@@ -253,11 +334,17 @@ function renderGraphic() {
 
   ctx.fillStyle = "#294744";
   ctx.font = "500 48px 'Noto Serif TC', 'Songti TC', serif";
-  wrapGraphicText(ctx, graphicHeadline?.value || "分享你的專屬風格", 68, 254, 940, 62, 2);
+  const headlineLayout = wrapGraphicText(ctx, graphicHeadline?.value || "分享你的專屬風格", 68, 254, 940, 62, 2);
 
   ctx.fillStyle = "#78847B";
-  ctx.font = "24px 'Noto Sans TC', sans-serif";
-  wrapGraphicText(ctx, graphicSubtitle?.value || "", 70, 316, 930, 36, 1);
+  let subtitleSize = 24;
+  const subtitleText = graphicSubtitle?.value || "";
+  while (subtitleSize > 16) {
+    ctx.font = `${subtitleSize}px 'Noto Sans TC', sans-serif`;
+    if (ctx.measureText(subtitleText).width <= 930) break;
+    subtitleSize -= 1;
+  }
+  ctx.fillText(subtitleText, 70, 316);
 
   const imageY = 365;
   const imageHeight = isStory ? 900 : 490;
@@ -296,15 +383,29 @@ function renderGraphic() {
   ctx.fillText("PAMA / HAIR DESIGN", 68, bottomY);
   ctx.fillStyle = "#294744";
   ctx.font = "500 34px 'Noto Serif TC', 'Songti TC', serif";
-  const bodyEnd = wrapGraphicText(ctx, graphicBody?.value || "", 68, bottomY + 57, 920, 46, isStory ? 4 : 3);
+  const bodyLayout = wrapGraphicText(ctx, graphicBody?.value || "", 68, bottomY + 57, 920, 46, isStory ? 4 : 3);
 
   const ctaY = isStory ? 1690 : 1138;
   roundedPath(ctx, 68, ctaY - 42, 455, 62, 31);
   ctx.fillStyle = "#375B57";
   ctx.fill();
   ctx.fillStyle = "#FFF6E9";
-  ctx.font = "500 22px 'Noto Sans TC', sans-serif";
-  ctx.fillText(graphicCta?.value || "了解更多造型提案", 94, ctaY - 3);
+  const ctaText = graphicCta?.value || "了解更多造型提案";
+  let ctaSize = 22;
+  while (ctaSize > 14) {
+    ctx.font = `500 ${ctaSize}px 'Noto Sans TC', sans-serif`;
+    if (ctx.measureText(ctaText).width <= 405) break;
+    ctaSize -= 1;
+  }
+  ctx.fillText(ctaText, 94, ctaY - 3);
+
+  if (previewNote) {
+    const hasTruncation = headlineLayout.truncated || bodyLayout.truncated;
+    previewNote.textContent = hasTruncation
+      ? "部分主標題或補充文字較長，預覽以省略號標示未顯示內容；請縮短文字後再下載。照片僅在瀏覽器中處理。"
+      : "文字與照片會依你輸入的內容即時更新。下載後即可發布，建議再由設計師確認文字與作品資訊。";
+    previewNote.classList.toggle("has-overflow-warning", hasTruncation);
+  }
 
   ctx.fillStyle = "#9A9B8E";
   ctx.font = "16px Arial, sans-serif";
@@ -333,6 +434,7 @@ graphicFormat?.addEventListener("change", renderGraphic);
 graphicType?.addEventListener("change", applyGraphicPreset);
 
 graphicPhoto?.addEventListener("change", () => {
+  const loadToken = ++graphicPhotoLoadToken;
   const file = graphicPhoto.files?.[0];
   if (!file) {
     graphicPhotoImage = null;
@@ -349,17 +451,35 @@ graphicPhoto?.addEventListener("change", () => {
     graphicPhoto.value = "";
     return;
   }
+
   const reader = new FileReader();
   reader.onload = () => {
+    if (loadToken !== graphicPhotoLoadToken) return;
     const image = new Image();
     image.onload = () => {
+      if (loadToken !== graphicPhotoLoadToken) return;
+      const pixelCount = image.naturalWidth * image.naturalHeight;
+      if (image.naturalWidth > 8000 || image.naturalHeight > 8000 || pixelCount > 40000000) {
+        showGraphicToast("圖片尺寸過大，請選擇較小的照片。");
+        graphicPhoto.value = "";
+        return;
+      }
       graphicPhotoImage = image;
       renderGraphic();
+      showGraphicToast("照片已載入圖卡。");
     };
-    image.onerror = () => showGraphicToast("圖片讀取失敗，請換一張照片。");
+    image.onerror = () => {
+      if (loadToken !== graphicPhotoLoadToken) return;
+      graphicPhoto.value = "";
+      showGraphicToast("圖片解碼失敗，請換一張照片。");
+    };
     image.src = String(reader.result);
   };
-  reader.onerror = () => showGraphicToast("圖片讀取失敗，請重試。");
+  reader.onerror = () => {
+    if (loadToken !== graphicPhotoLoadToken) return;
+    graphicPhoto.value = "";
+    showGraphicToast("圖片讀取失敗，請重試。");
+  };
   reader.readAsDataURL(file);
 });
 
@@ -377,7 +497,7 @@ graphicDownload?.addEventListener("click", () => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     showGraphicToast("圖卡已下載！");
   }, "image/png");
 });
@@ -388,15 +508,12 @@ graphicCopy?.addEventListener("click", async () => {
     showGraphicToast("請先輸入貼文文案。");
     return;
   }
-  try {
-    await navigator.clipboard.writeText(text);
-    showGraphicToast("貼文文案已複製！");
-  } catch {
+  const copied = await copyTextToClipboard(text);
+  if (!copied) {
     graphicCaption?.focus();
     graphicCaption?.select();
-    const copied = document.execCommand("copy");
-    showGraphicToast(copied ? "貼文文案已複製！" : "請手動選取文案複製。");
   }
+  showGraphicToast(copied ? "貼文文案已複製！" : "請手動選取文案複製。");
 });
 
 if (graphicCanvas) {
@@ -450,8 +567,9 @@ pamaPromptGenerate?.addEventListener("click",()=>{buildPamaPrompt();showGraphicT
 pamaPromptCopy?.addEventListener("click",async()=>{
  const text=pamaPromptResult?.value||"";
  if(!text.trim()){showGraphicToast("請先產生指令。");return;}
- try{await navigator.clipboard.writeText(text);showGraphicToast("指令已複製！接著開啟 ChatGPT 貼上即可。");}
- catch{pamaPromptResult?.focus();pamaPromptResult?.select();const copied=document.execCommand("copy");showGraphicToast(copied?"指令已複製！":"請手動選取指令複製。");}
+ const copied=await copyTextToClipboard(text);
+ if(!copied){pamaPromptResult?.focus();pamaPromptResult?.select();}
+ showGraphicToast(copied?"指令已複製！接著開啟 ChatGPT 貼上即可。":"請手動選取指令複製。");
 });
 pamaPromptReset?.addEventListener("click",()=>{
  if(pamaPromptTask)pamaPromptTask.value="work";
