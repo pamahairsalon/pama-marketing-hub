@@ -190,8 +190,7 @@ searchInput?.addEventListener("keydown", event => {
 postFilters.forEach(button => button.addEventListener("click", () => {
   postCategory = button.dataset.filter;
   postFilters.forEach(item => item.classList.toggle("active", item === button));
-  buildTrendOverview();
-filterContent(true);
+  filterContent(true);
 }));
 
 careFilters.forEach(button => button.addEventListener("click", () => {
@@ -257,6 +256,7 @@ window.addEventListener("click", event => {
   trendSuppressClickUntil = 0;
 }, true);
 
+buildTrendOverview();
 filterContent(true);
 
 const toast = document.querySelector("#toast");
