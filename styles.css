@@ -1477,3 +1477,21 @@ select:focus-visible{
   border-left:3px solid #dfb743;
   padding:10px 12px;
 }
+
+.trend-thumb.image-unavailable{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#eef0e9,#e2e8e1);
+}
+.trend-thumb.image-unavailable .trend-thumb-link{
+  display:none;
+}
+.trend-image-fallback{
+  max-width:80%;
+  color:#718078;
+  font-size:11px;
+  line-height:1.8;
+  letter-spacing:.04em;
+  text-align:center;
+}
