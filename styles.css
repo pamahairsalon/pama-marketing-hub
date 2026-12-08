@@ -731,3 +731,66 @@ body{font-size:16px;line-height:1.75}
     margin:-19px -19px 16px;
   }
 }
+
+
+/* Pantone 2027 Aqua Splash feature card */
+.trend-pantone-card{
+  border-color:#b9dcda;
+  background:linear-gradient(180deg,#f4fbfa 0%,#fff 52%);
+}
+.trend-pantone-visual{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:190px;
+  margin:-22px -22px 18px;
+  padding:20px;
+  overflow:hidden;
+  background:#85CED1;
+  color:#173f43;
+}
+.pantone-swatch-mark{
+  position:relative;
+  z-index:1;
+  width:min(78%,310px);
+  padding:18px 20px 16px;
+  background:#f8ffff;
+  border:1px solid rgba(23,63,67,.18);
+  box-shadow:0 12px 28px rgba(17,65,69,.12);
+}
+.pantone-swatch-mark span{
+  display:block;
+  margin-bottom:13px;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.8px;
+}
+.pantone-swatch-mark b{
+  display:block;
+  font:500 clamp(24px,3vw,34px)/1.05 var(--serif);
+  letter-spacing:1px;
+}
+.pantone-swatch-mark small{
+  display:block;
+  margin-top:13px;
+  font-size:10px;
+  letter-spacing:1.2px;
+}
+.pantone-color-chip{
+  position:absolute;
+  width:240px;
+  height:240px;
+  right:-55px;
+  top:-90px;
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:50%;
+  background:rgba(255,255,255,.13);
+}
+.trend-pantone-card .trend-topic-meta span{color:#347f83}
+.trend-pantone-card .trend-actions>a{font-size:10px;margin-right:14px}
+@media(max-width:650px){
+  .trend-pantone-visual{min-height:175px;margin:-19px -19px 16px}
+  .pantone-swatch-mark{width:82%;padding:16px}
+}
+
