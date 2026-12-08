@@ -140,12 +140,14 @@ trendCarousel?.addEventListener("keydown", event => {
   }
 });
 
-// Swipe horizontally on touch and pen devices, without hijacking links or buttons.
+// Swipe horizontally across the banner, including its linked image area.
 let trendPointerStart = null;
+let suppressTrendClick = false;
 trendCarousel?.addEventListener("pointerdown", event => {
   if (event.pointerType === "mouse" || event.button !== 0) return;
-  if (event.target.closest("a, button, input, textarea, select")) return;
-  trendPointerStart = { x: event.clientX, y: event.clientY };
+  if (event.target.closest("button, input, textarea, select")) return;
+  trendPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  try { trendCarousel.setPointerCapture(event.pointerId); } catch { /* capture may be unavailable */ }
 });
 trendCarousel?.addEventListener("pointerup", event => {
   if (!trendPointerStart) return;
@@ -153,15 +155,18 @@ trendCarousel?.addEventListener("pointerup", event => {
   const deltaY = event.clientY - trendPointerStart.y;
   trendPointerStart = null;
   if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+  suppressTrendClick = true;
   updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
+  window.setTimeout(() => { suppressTrendClick = false; }, 450);
 });
+trendCarousel?.addEventListener("click", event => {
+  if (!suppressTrendClick) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 trendCarousel?.addEventListener("pointercancel", () => { trendPointerStart = null; });
 trendCarousel?.addEventListener("lostpointercapture", () => { trendPointerStart = null; });
-careFilters.forEach(button => button.addEventListener("click", () => {
-  careCategory = button.dataset.careFilter;
-  careFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
-}));
+
 
 filterContent(true);
 
