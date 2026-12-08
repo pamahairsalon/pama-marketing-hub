@@ -12,6 +12,9 @@ const trendSlideLabel = document.querySelector("#trendSlideLabel");
 const trendSlideCount = document.querySelector("#trendSlideCount");
 const trendDots = document.querySelector("#trendDots");
 const trendEmpty = document.querySelector("#trendEmpty");
+const trendOverviewGrid = document.querySelector("#trendOverviewGrid");
+const trendOverviewTotal = document.querySelector("#trendOverviewTotal");
+let trendOverviewItems = [];
 let currentTrendIndex = 0;
 
 function updateTrendCarousel(requestedIndex = 0) {
@@ -28,6 +31,11 @@ function updateTrendCarousel(requestedIndex = 0) {
     if (trendPrev) trendPrev.disabled = true;
     if (trendNext) trendNext.disabled = true;
     if (trendDots) trendDots.replaceChildren();
+    trendOverviewItems.forEach((item, index) => {
+      item.hidden = trendCards[index]?.hidden ?? true;
+      item.setAttribute("aria-current", "false");
+    });
+    if (trendOverviewTotal) trendOverviewTotal.textContent = "找不到符合的話題";
     return;
   }
 
@@ -61,6 +69,70 @@ function updateTrendCarousel(requestedIndex = 0) {
       trendDots.appendChild(dot);
     });
   }
+
+  trendOverviewItems.forEach((item, index) => {
+    const sourceCard = trendCards[index];
+    item.hidden = !sourceCard || sourceCard.hidden;
+    item.setAttribute("aria-current", String(sourceCard === activeCard));
+  });
+  if (trendOverviewTotal) {
+    trendOverviewTotal.textContent = String(visibleTrends.length).padStart(2, "0") + " 個話題";
+  }
+}
+
+function buildTrendOverview() {
+  if (!trendOverviewGrid || trendOverviewItems.length) return;
+
+  trendCards.forEach((card, index) => {
+    const item = document.createElement("button");
+    const thumb = document.createElement("span");
+    const category = document.createElement("span");
+    const title = document.createElement("strong");
+    const number = document.createElement("span");
+    const sourceImage = card.querySelector(".trend-thumb img");
+    const pantone = card.classList.contains("trend-pantone-card");
+
+    item.type = "button";
+    item.className = "trend-overview-item";
+    item.setAttribute("aria-current", "false");
+    item.setAttribute("aria-label", "查看話題：" + (card.querySelector("h3")?.textContent?.trim() || "流行話題"));
+
+    thumb.className = "trend-overview-thumb";
+    if (sourceImage) {
+      const image = document.createElement("img");
+      image.src = sourceImage.getAttribute("src");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      thumb.appendChild(image);
+    } else if (pantone) {
+      thumb.classList.add("is-pantone");
+      const mark = document.createElement("span");
+      mark.textContent = "AQUA SPLASH";
+      thumb.appendChild(mark);
+    } else {
+      thumb.classList.add("is-neutral");
+    }
+
+    category.className = "trend-overview-category";
+    category.textContent = card.querySelector(".trend-topic-meta span")?.textContent?.trim() || "流行話題";
+    title.className = "trend-overview-title";
+    title.textContent = card.querySelector("h3")?.textContent?.trim() || ("第 " + (index + 1) + " 則話題");
+    number.className = "trend-overview-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+
+    const copy = document.createElement("span");
+    copy.className = "trend-overview-copy";
+    copy.append(category, title, number);
+    item.append(thumb, copy);
+    item.addEventListener("click", () => {
+      const visibleIndex = trendCards.filter(entry => !entry.hidden).indexOf(card);
+      if (visibleIndex >= 0) updateTrendCarousel(visibleIndex);
+    });
+
+    trendOverviewGrid.appendChild(item);
+    trendOverviewItems.push(item);
+  });
 }
 
 let postCategory = "作品分享";
@@ -118,7 +190,8 @@ searchInput?.addEventListener("keydown", event => {
 postFilters.forEach(button => button.addEventListener("click", () => {
   postCategory = button.dataset.filter;
   postFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
+  buildTrendOverview();
+filterContent(true);
 }));
 
 careFilters.forEach(button => button.addEventListener("click", () => {
