@@ -127,7 +127,10 @@ function buildTrendOverview() {
     item.append(thumb, copy);
     item.addEventListener("click", () => {
       const visibleIndex = trendCards.filter(entry => !entry.hidden).indexOf(card);
-      if (visibleIndex >= 0) updateTrendCarousel(visibleIndex);
+      if (visibleIndex >= 0) {
+        updateTrendCarousel(visibleIndex);
+        trendCarousel?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
 
     trendOverviewGrid.appendChild(item);
