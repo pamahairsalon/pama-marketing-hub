@@ -80,7 +80,7 @@ function filterContent(resetScroll = true) {
   });
 
   trendCards.forEach(card => {
-    card.hidden = Boolean(query) && !card.innerText.toLocaleLowerCase().includes(query);
+    card.hidden = Boolean(query) && !card.textContent.toLocaleLowerCase().includes(query);
   });
 
   updateTrendCarousel(0);
@@ -142,36 +142,46 @@ trendCarousel?.addEventListener("keydown", event => {
   }
 });
 
-// Mobile swipe support: preserve vertical page scrolling and ignore taps on controls.
+// Pointer swipe support for touch, pen and mouse. Vertical touch scrolling remains native.
 let trendPointerStart = null;
 let trendSuppressClickUntil = 0;
 trendCarousel?.addEventListener("pointerdown", event => {
-  if (event.pointerType === "mouse") return;
-  if (event.target.closest("button, input, textarea, select")) return;
+  if (event.button !== undefined && event.button !== 0) return;
+  if (event.target.closest?.("button, input, textarea, select")) return;
   trendPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  trendCarousel.classList.add("is-swiping");
 });
 
-trendCarousel?.addEventListener("pointerup", event => {
+window.addEventListener("pointerup", event => {
   if (!trendPointerStart || event.pointerId !== trendPointerStart.pointerId) return;
   const deltaX = event.clientX - trendPointerStart.x;
   const deltaY = event.clientY - trendPointerStart.y;
   trendPointerStart = null;
+  trendCarousel?.classList.remove("is-swiping");
 
+  // Only treat a clearly horizontal drag as a slide change.
   if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
   trendSuppressClickUntil = Date.now() + 450;
   updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
 });
 
-trendCarousel?.addEventListener("pointercancel", () => {
-  trendPointerStart = null;
+window.addEventListener("pointercancel", event => {
+  if (trendPointerStart && event.pointerId === trendPointerStart.pointerId) {
+    trendPointerStart = null;
+    trendCarousel?.classList.remove("is-swiping");
+  }
 });
 
-trendCarousel?.addEventListener("click", event => {
-  if (Date.now() < trendSuppressClickUntil) {
-    event.preventDefault();
-    event.stopPropagation();
-    trendSuppressClickUntil = 0;
-  }
+trendCarousel?.addEventListener("dragstart", event => event.preventDefault());
+
+// Prevent a drag gesture from accidentally opening the image/article link.
+window.addEventListener("click", event => {
+  if (Date.now() >= trendSuppressClickUntil) return;
+  if (!event.target.closest?.("#trendCarousel")) return;
+  if (event.target.closest("button")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  trendSuppressClickUntil = 0;
 }, true);
 
 filterContent(true);
