@@ -58,17 +58,31 @@ searchInput?.addEventListener("keydown", event => {
   }
 });
 
-postFilters.forEach(button => button.addEventListener("click", () => {
-  postCategory = button.dataset.filter;
-  postFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
-}));
+postFilters.forEach(button => {
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => {
+    postCategory = button.dataset.filter;
+    postFilters.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    filterContent(true);
+  });
+});
 
-careFilters.forEach(button => button.addEventListener("click", () => {
-  careCategory = button.dataset.careFilter;
-  careFilters.forEach(item => item.classList.toggle("active", item === button));
-  filterContent(true);
-}));
+careFilters.forEach(button => {
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => {
+    careCategory = button.dataset.careFilter;
+    careFilters.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    filterContent(true);
+  });
+});
 
 filterContent(true);
 
@@ -98,16 +112,23 @@ document.querySelectorAll("[data-copy]").forEach(button => button.addEventListen
 }));
 
 const menuButton = document.querySelector(".menu-toggle");
+const mainNav = document.querySelector("#mainNav");
+function closeMobileNav({returnFocus = false} = {}) {
+  mainNav?.classList.remove("mobile-open");
+  menuButton?.setAttribute("aria-expanded", "false");
+  if (returnFocus) menuButton?.focus();
+}
 menuButton?.addEventListener("click", () => {
-  const nav = document.querySelector("#mainNav");
   const expanded = menuButton.getAttribute("aria-expanded") === "true";
   menuButton.setAttribute("aria-expanded", String(!expanded));
-  nav?.classList.toggle("mobile-open", !expanded);
+  mainNav?.classList.toggle("mobile-open", !expanded);
 });
-document.querySelectorAll("#mainNav a").forEach(link => link.addEventListener("click", () => {
-  document.querySelector("#mainNav")?.classList.remove("mobile-open");
-  menuButton?.setAttribute("aria-expanded", "false");
-}));
+mainNav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMobileNav()));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuButton?.getAttribute("aria-expanded") === "true") {
+    closeMobileNav({returnFocus: true});
+  }
+});
 
 // PAMA Graphic Maker — runs locally in the designer's browser.
 const graphicCanvas = document.querySelector("#graphicCanvas");
