@@ -1,143 +1,7 @@
 const searchInput = document.querySelector("#contentSearch");
 const contentCards = [...document.querySelectorAll(".content-card, .care-card")];
 const trendCards = [...document.querySelectorAll(".trend-topic")];
-const postFilters = [...document.querySelectorAll("[data-filter]")];
-const careFilters = [...document.querySelectorAll("[data-care-filter]")];
-const postGrid = document.querySelector("#postGrid");
-const careGrid = document.querySelector("#careGrid");
-const trendCarousel = document.querySelector("#trendCarousel");
-const trendPrev = document.querySelector("#trendPrev");
-const trendNext = document.querySelector("#trendNext");
-const trendSlideLabel = document.querySelector("#trendSlideLabel");
-const trendSlideCount = document.querySelector("#trendSlideCount");
-const trendDots = document.querySelector("#trendDots");
 const trendEmpty = document.querySelector("#trendEmpty");
-const trendOverviewGrid = document.querySelector("#trendOverviewGrid");
-const trendOverviewTotal = document.querySelector("#trendOverviewTotal");
-let trendOverviewItems = [];
-let currentTrendIndex = 0;
-
-function updateTrendCarousel(requestedIndex = 0) {
-  const visibleTrends = trendCards.filter(card => !card.hidden);
-
-  if (!visibleTrends.length) {
-    trendCards.forEach(card => {
-      card.classList.remove("is-active");
-      card.setAttribute("aria-hidden", "true");
-    });
-    if (trendEmpty) trendEmpty.hidden = false;
-    if (trendSlideLabel) trendSlideLabel.textContent = "找不到符合的話題";
-    if (trendSlideCount) trendSlideCount.textContent = "00 / 00";
-    if (trendPrev) trendPrev.disabled = true;
-    if (trendNext) trendNext.disabled = true;
-    if (trendDots) trendDots.replaceChildren();
-    trendOverviewItems.forEach((item, index) => {
-      item.hidden = trendCards[index]?.hidden ?? true;
-      item.setAttribute("aria-current", "false");
-    });
-    if (trendOverviewTotal) trendOverviewTotal.textContent = "找不到符合的話題";
-    return;
-  }
-
-  if (trendEmpty) trendEmpty.hidden = true;
-  const activeIndex = ((requestedIndex % visibleTrends.length) + visibleTrends.length) % visibleTrends.length;
-  const activeCard = visibleTrends[activeIndex];
-  currentTrendIndex = activeIndex;
-
-  trendCards.forEach(card => {
-    const isActive = card === activeCard;
-    card.classList.toggle("is-active", isActive);
-    card.setAttribute("aria-hidden", String(!isActive));
-  });
-
-  const category = activeCard.querySelector(".trend-topic-meta span")?.textContent?.trim() || "流行話題";
-  if (trendSlideLabel) trendSlideLabel.textContent = category;
-  if (trendSlideCount) trendSlideCount.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(visibleTrends.length).padStart(2, "0")}`;
-  if (trendPrev) trendPrev.disabled = visibleTrends.length < 2;
-  if (trendNext) trendNext.disabled = visibleTrends.length < 2;
-
-  if (trendDots) {
-    trendDots.replaceChildren();
-    visibleTrends.forEach((card, index) => {
-      const dot = document.createElement("button");
-      const heading = card.querySelector("h3")?.textContent?.trim() || `第 ${index + 1} 則話題`;
-      dot.type = "button";
-      dot.className = "trend-dot";
-      dot.setAttribute("aria-label", `查看第 ${index + 1} 則：${heading}`);
-      dot.setAttribute("aria-current", String(index === activeIndex));
-      dot.addEventListener("click", () => updateTrendCarousel(index));
-      trendDots.appendChild(dot);
-    });
-  }
-
-  trendOverviewItems.forEach((item, index) => {
-    const sourceCard = trendCards[index];
-    item.hidden = !sourceCard || sourceCard.hidden;
-    item.setAttribute("aria-current", String(sourceCard === activeCard));
-  });
-  if (trendOverviewTotal) {
-    trendOverviewTotal.textContent = String(visibleTrends.length).padStart(2, "0") + " 個話題";
-  }
-}
-
-function buildTrendOverview() {
-  if (!trendOverviewGrid || trendOverviewItems.length) return;
-
-  trendCards.forEach((card, index) => {
-    const item = document.createElement("button");
-    const thumb = document.createElement("span");
-    const category = document.createElement("span");
-    const title = document.createElement("strong");
-    const number = document.createElement("span");
-    const sourceImage = card.querySelector(".trend-thumb img");
-    const pantone = card.classList.contains("trend-pantone-card");
-
-    item.type = "button";
-    item.className = "trend-overview-item";
-    item.setAttribute("aria-current", "false");
-    item.setAttribute("aria-label", "查看話題：" + (card.querySelector("h3")?.textContent?.trim() || "流行話題"));
-
-    thumb.className = "trend-overview-thumb";
-    if (sourceImage) {
-      const image = document.createElement("img");
-      image.src = sourceImage.getAttribute("src");
-      image.alt = "";
-      image.loading = "lazy";
-      image.decoding = "async";
-      thumb.appendChild(image);
-    } else if (pantone) {
-      thumb.classList.add("is-pantone");
-      const mark = document.createElement("span");
-      mark.textContent = "AQUA SPLASH";
-      thumb.appendChild(mark);
-    } else {
-      thumb.classList.add("is-neutral");
-    }
-
-    category.className = "trend-overview-category";
-    category.textContent = card.querySelector(".trend-topic-meta span")?.textContent?.trim() || "流行話題";
-    title.className = "trend-overview-title";
-    title.textContent = card.querySelector("h3")?.textContent?.trim() || ("第 " + (index + 1) + " 則話題");
-    number.className = "trend-overview-number";
-    number.textContent = String(index + 1).padStart(2, "0");
-
-    const copy = document.createElement("span");
-    copy.className = "trend-overview-copy";
-    copy.append(category, title, number);
-    item.append(thumb, copy);
-    item.addEventListener("click", () => {
-      const visibleIndex = trendCards.filter(entry => !entry.hidden).indexOf(card);
-      if (visibleIndex >= 0) {
-        updateTrendCarousel(visibleIndex);
-        trendCarousel?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    });
-
-    trendOverviewGrid.appendChild(item);
-    trendOverviewItems.push(item);
-  });
-}
-
 let postCategory = "作品分享";
 let careCategory = "服務後關心";
 
@@ -158,7 +22,7 @@ function filterContent(resetScroll = true) {
     card.hidden = Boolean(query) && !card.textContent.toLocaleLowerCase().includes(query);
   });
 
-  updateTrendCarousel(0);
+  if (trendEmpty) trendEmpty.hidden = trendCards.some(card => !card.hidden);
 
   const postCount = contentCards.filter(card => card.dataset.kind === "post" && !card.hidden).length;
   const careCount = contentCards.filter(card => card.dataset.kind === "care" && !card.hidden).length;
@@ -202,64 +66,6 @@ careFilters.forEach(button => button.addEventListener("click", () => {
   filterContent(true);
 }));
 
-// Register carousel controls once during page initialization.
-trendPrev?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex - 1));
-trendNext?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex + 1));
-
-trendCarousel?.addEventListener("keydown", event => {
-  if (event.key === "ArrowLeft") {
-    event.preventDefault();
-    updateTrendCarousel(currentTrendIndex - 1);
-  }
-  if (event.key === "ArrowRight") {
-    event.preventDefault();
-    updateTrendCarousel(currentTrendIndex + 1);
-  }
-});
-
-// Pointer swipe support for touch, pen and mouse. Vertical touch scrolling remains native.
-let trendPointerStart = null;
-let trendSuppressClickUntil = 0;
-trendCarousel?.addEventListener("pointerdown", event => {
-  if (event.button !== undefined && event.button !== 0) return;
-  if (event.target.closest?.("button, input, textarea, select")) return;
-  trendPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
-  trendCarousel.classList.add("is-swiping");
-});
-
-window.addEventListener("pointerup", event => {
-  if (!trendPointerStart || event.pointerId !== trendPointerStart.pointerId) return;
-  const deltaX = event.clientX - trendPointerStart.x;
-  const deltaY = event.clientY - trendPointerStart.y;
-  trendPointerStart = null;
-  trendCarousel?.classList.remove("is-swiping");
-
-  // Only treat a clearly horizontal drag as a slide change.
-  if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
-  trendSuppressClickUntil = Date.now() + 450;
-  updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
-});
-
-window.addEventListener("pointercancel", event => {
-  if (trendPointerStart && event.pointerId === trendPointerStart.pointerId) {
-    trendPointerStart = null;
-    trendCarousel?.classList.remove("is-swiping");
-  }
-});
-
-trendCarousel?.addEventListener("dragstart", event => event.preventDefault());
-
-// Prevent a drag gesture from accidentally opening the image/article link.
-window.addEventListener("click", event => {
-  if (Date.now() >= trendSuppressClickUntil) return;
-  if (!event.target.closest?.("#trendCarousel")) return;
-  if (event.target.closest("button")) return;
-  event.preventDefault();
-  event.stopPropagation();
-  trendSuppressClickUntil = 0;
-}, true);
-
-buildTrendOverview();
 filterContent(true);
 
 const toast = document.querySelector("#toast");
