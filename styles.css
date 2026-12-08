@@ -1470,3 +1470,10 @@ select:focus-visible{
     transition-duration:.01ms!important;
   }
 }
+
+.preview-note.has-overflow-warning{
+  color:#8b5b2c;
+  background:#fff5e8;
+  border-left:3px solid #dfb743;
+  padding:10px 12px;
+}
