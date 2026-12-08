@@ -2,6 +2,10 @@ const searchInput = document.querySelector("#contentSearch");
 const contentCards = [...document.querySelectorAll(".content-card, .care-card")];
 const trendCards = [...document.querySelectorAll(".trend-topic")];
 const trendEmpty = document.querySelector("#trendEmpty");
+const postGrid = document.querySelector("#postGrid");
+const careGrid = document.querySelector("#careGrid");
+const postFilters = [...document.querySelectorAll(".filter-button")];
+const careFilters = [...document.querySelectorAll(".care-filter")];
 let postCategory = "作品分享";
 let careCategory = "服務後關心";
 
