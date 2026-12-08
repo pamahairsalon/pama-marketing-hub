@@ -1470,3 +1470,87 @@ body{font-size:16px;line-height:1.75}
   .hub-intro-spark{animation:none}
   .hub-intro-primary,.hub-intro-secondary,.hub-intro-feature,.hub-intro-arrow{transition:none}
 }
+
+
+/* PANTONE 2027 Aqua Splash — immersive color-led campaign treatment */
+.trend-feature-banner{
+  max-width:1180px;
+  aspect-ratio:2.18 / 1;
+  grid-template-columns:1.08fr .92fr;
+  background:#8edcdd;
+  box-shadow:0 18px 48px rgba(35,87,83,.12);
+}
+.trend-aqua-panel{
+  padding:clamp(28px,5.1vw,76px);
+  color:#174c50;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.78) 0%,rgba(255,255,255,0) 37%),
+    radial-gradient(ellipse at 84% 92%,rgba(30,151,157,.45) 0%,rgba(30,151,157,0) 48%),
+    radial-gradient(ellipse at 58% 42%,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 43%),
+    linear-gradient(132deg,#b8f0e9 0%,#82dadd 48%,#65c5d0 100%);
+}
+.trend-aqua-panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background:
+    repeating-radial-gradient(ellipse at 88% 15%,transparent 0 24px,rgba(255,255,255,.26) 25px 26px,transparent 27px 48px);
+  mask-image:linear-gradient(115deg,transparent 15%,#000 100%);
+}
+.trend-aqua-kicker{
+  font-size:clamp(9px,1vw,12px);
+  letter-spacing:2.7px;color:#23666a;
+}
+.trend-aqua-panel strong{
+  font-size:clamp(48px,6.4vw,88px);
+  line-height:.84;letter-spacing:-2.5px;
+  color:#15575b;
+  text-shadow:0 2px 0 rgba(255,255,255,.22);
+}
+.trend-aqua-code{
+  padding-top:9px;border-top:1px solid rgba(25,92,95,.35);
+  font-size:10px;letter-spacing:2.4px;color:#28696c;
+}
+.trend-aqua-caption{
+  color:#1d6668;font-size:clamp(12px,1.2vw,15px);
+  letter-spacing:1.5px;
+}
+.trend-aqua-orbit{
+  width:85%;right:-35%;bottom:-66%;
+  border:1px solid rgba(255,255,255,.68);
+  box-shadow:0 0 0 18px rgba(255,255,255,.055),0 0 0 38px rgba(255,255,255,.045);
+}
+.trend-aqua-orbit-two{
+  width:110%;right:-50%;bottom:-82%;
+  border-color:rgba(255,255,255,.38);
+}
+.trend-korean-panel img{
+  object-position:center 35%;
+  filter:saturate(.88) contrast(1.025);
+}
+.trend-korean-panel::after{
+  background:
+    linear-gradient(0deg,rgba(15,55,55,.55),transparent 43%),
+    linear-gradient(90deg,rgba(32,93,94,.15),transparent 55%);
+}
+.trend-korean-label{
+  padding:7px 10px;
+  background:rgba(19,68,69,.48);
+  backdrop-filter:blur(8px);
+  letter-spacing:2.2px;
+}
+.trend-korean-caption{
+  font-size:clamp(17px,2.2vw,29px);
+  letter-spacing:2px;
+}
+@media(max-width:680px){
+  .trend-feature-banner{
+    aspect-ratio:1.28 / 1;
+    grid-template-columns:.95fr 1.05fr;
+  }
+  .trend-aqua-panel{padding:clamp(13px,3.7vw,22px)}
+  .trend-aqua-panel strong{font-size:clamp(28px,8.6vw,44px);letter-spacing:-1px}
+  .trend-aqua-kicker{font-size:6px;letter-spacing:1.2px}
+  .trend-aqua-code{font-size:6px;letter-spacing:1px;padding-top:6px}
+  .trend-aqua-caption{font-size:8px;letter-spacing:.5px}
+  .trend-korean-label{font-size:6px;letter-spacing:.8px;padding:5px 6px}
+  .trend-korean-caption{font-size:12px;letter-spacing:.5px}
+}
