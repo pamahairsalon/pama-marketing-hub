@@ -15,9 +15,10 @@ function filterContent(resetScroll = true) {
   contentCards.forEach(card => {
     const category = card.dataset.category;
     const kind = card.dataset.kind;
-    const categoryMatch = kind === "post"
+    // A keyword search spans both content libraries; category filters apply again when search is cleared.
+    const categoryMatch = Boolean(query) || (kind === "post"
       ? (postCategory === "all" || category === postCategory)
-      : (careCategory === "all" || category === careCategory);
+      : (careCategory === "all" || category === careCategory));
     const searchMatch = !query || (card.dataset.search + " " + card.innerText).toLocaleLowerCase().includes(query);
     card.hidden = !(categoryMatch && searchMatch);
   });
@@ -26,7 +27,10 @@ function filterContent(resetScroll = true) {
     card.hidden = Boolean(query) && !card.textContent.toLocaleLowerCase().includes(query);
   });
 
-  if (trendEmpty) trendEmpty.hidden = trendCards.some(card => !card.hidden);
+  if (trendEmpty) {
+    trendEmpty.hidden = !query || trendCards.some(card => !card.hidden);
+    if (!trendEmpty.hidden) trendEmpty.textContent = "目前沒有符合的話題，請更換搜尋關鍵字。";
+  }
 
   const postCount = contentCards.filter(card => card.dataset.kind === "post" && !card.hidden).length;
   const careCount = contentCards.filter(card => card.dataset.kind === "care" && !card.hidden).length;
@@ -35,13 +39,13 @@ function filterContent(resetScroll = true) {
 
   if (postCountLabel) {
     postCountLabel.textContent = postCount
-      ? `此分類共有 ${postCount} 則發文話術，可在下方區域上下滑動瀏覽。`
-      : "目前沒有符合的發文內容，請更換分類或搜尋詞。";
+      ? (query ? `搜尋結果：${postCount} 則發文內容。` : `此分類共有 ${postCount} 則發文話術，可在下方區域上下滑動瀏覽。`)
+      : (query ? "沒有符合的發文內容。" : "目前沒有符合的發文內容，請更換分類或搜尋詞。");
   }
   if (careCountLabel) {
     careCountLabel.textContent = careCount
-      ? `此分類共有 ${careCount} 則關懷訊息，可在下方區域上下滑動瀏覽。`
-      : "目前沒有符合的關懷情境，請更換分類或搜尋詞。";
+      ? (query ? `搜尋結果：${careCount} 則顧客關懷內容。` : `此分類共有 ${careCount} 則關懷訊息，可在下方區域上下滑動瀏覽。`)
+      : (query ? "沒有符合的顧客關懷內容。" : "目前沒有符合的關懷情境，請更換分類或搜尋詞。");
   }
 
   if (resetScroll) {
@@ -111,27 +115,44 @@ trendCards.forEach(card => {
 
 const toast = document.querySelector("#toast");
 let toastTimer;
-document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
-  const text = button.dataset.copy || "";
+async function copyTextToClipboard(value) {
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Continue to the selection-based fallback for older or restricted browsers.
+  }
+
+  const helper = document.createElement("textarea");
+  helper.value = value;
+  helper.setAttribute("readonly", "");
+  helper.setAttribute("aria-hidden", "true");
+  helper.style.position = "fixed";
+  helper.style.left = "-9999px";
+  helper.style.top = "0";
+  document.body.appendChild(helper);
+  helper.select();
   let copied = false;
   try {
-    await navigator.clipboard.writeText(text);
-    copied = true;
-  } catch {
-    const helper = document.createElement("textarea");
-    helper.value = text;
-    helper.setAttribute("readonly", "");
-    helper.style.position = "fixed";
-    helper.style.opacity = "0";
-    document.body.appendChild(helper);
-    helper.select();
     copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  } finally {
     helper.remove();
   }
-  toast.textContent = copied ? "已複製，可以貼到社群或訊息中囉！" : "複製未成功，請手動選取文字。";
-  toast.classList.add("show");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+  return copied;
+}
+
+document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+  const copied = await copyTextToClipboard(button.dataset.copy || "");
+  if (toast) {
+    toast.textContent = copied ? "已複製，可以貼到社群或訊息中囉！" : "複製未成功，請手動選取文字。";
+    toast.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+  }
 }));
 
 const menuButton = document.querySelector(".menu-toggle");
@@ -139,11 +160,13 @@ const mainNav = document.querySelector("#mainNav");
 function closeMobileNav({returnFocus = false} = {}) {
   mainNav?.classList.remove("mobile-open");
   menuButton?.setAttribute("aria-expanded", "false");
+  menuButton?.setAttribute("aria-label", "開啟導覽選單");
   if (returnFocus) menuButton?.focus();
 }
 menuButton?.addEventListener("click", () => {
   const expanded = menuButton.getAttribute("aria-expanded") === "true";
   menuButton.setAttribute("aria-expanded", String(!expanded));
+  menuButton.setAttribute("aria-label", expanded ? "開啟導覽選單" : "關閉導覽選單");
   mainNav?.classList.toggle("mobile-open", !expanded);
 });
 mainNav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMobileNav()));
@@ -485,15 +508,12 @@ graphicCopy?.addEventListener("click", async () => {
     showGraphicToast("請先輸入貼文文案。");
     return;
   }
-  try {
-    await navigator.clipboard.writeText(text);
-    showGraphicToast("貼文文案已複製！");
-  } catch {
+  const copied = await copyTextToClipboard(text);
+  if (!copied) {
     graphicCaption?.focus();
     graphicCaption?.select();
-    const copied = document.execCommand("copy");
-    showGraphicToast(copied ? "貼文文案已複製！" : "請手動選取文案複製。");
   }
+  showGraphicToast(copied ? "貼文文案已複製！" : "請手動選取文案複製。");
 });
 
 if (graphicCanvas) {
