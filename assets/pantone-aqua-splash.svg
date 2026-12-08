@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="476" viewBox="0 0 1800 476">
+<defs>
+  <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7f2e9"/><stop offset=".48" stop-color="#72d6cf"/><stop offset="1" stop-color="#32aeb2"/></linearGradient>
+  <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b777c"/><stop offset="1" stop-color="#164e59"/></linearGradient>
+</defs>
+<rect width="1800" height="476" fill="#e9f6f2"/>
+<rect x="0" y="0" width="1090" height="476" fill="url(#aqua)"/>
+<path d="M0 350 C220 270 370 430 600 330 S920 280 1090 350 V476 H0Z" fill="#e4faf3" opacity=".55"/>
+<path d="M0 400 C240 330 410 470 660 390 S930 350 1090 405 V476 H0Z" fill="#ffffff" opacity=".38"/>
+<circle cx="940" cy="95" r="180" fill="#ffffff" opacity=".12"/>
+<rect x="1125" y="48" width="620" height="380" rx="4" fill="#fffdf7"/>
+<text x="1180" y="108" font-family="Arial,sans-serif" font-size="22" letter-spacing="5" fill="#375b57">PANTONE COLOR OF THE YEAR 2027</text>
+<text x="1180" y="206" font-family="Georgia,serif" font-size="68" fill="#244f52">Aqua Splash</text>
+<text x="1183" y="258" font-family="Arial,sans-serif" font-size="28" letter-spacing="3" fill="#557c7a">PANTONE 14-4812</text>
+<rect x="1180" y="300" width="500" height="64" fill="#72d6cf"/>
+<text x="1180" y="405" font-family="Arial,sans-serif" font-size="18" letter-spacing="4" fill="#557c7a">A REFRESHING BLUE-GREEN HUE</text>
+</svg>
