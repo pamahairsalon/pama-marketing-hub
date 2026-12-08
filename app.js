@@ -127,46 +127,52 @@ careFilters.forEach(button => button.addEventListener("click", () => {
   filterContent(true);
 }));
 
-// Keep carousel controls independent from content filters.
+// Register carousel controls once during page initialization.
 trendPrev?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex - 1));
 trendNext?.addEventListener("click", () => updateTrendCarousel(currentTrendIndex + 1));
+
 trendCarousel?.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") {
     event.preventDefault();
     updateTrendCarousel(currentTrendIndex - 1);
-  } else if (event.key === "ArrowRight") {
+  }
+  if (event.key === "ArrowRight") {
     event.preventDefault();
     updateTrendCarousel(currentTrendIndex + 1);
   }
 });
 
-// Swipe horizontally across the banner, including its linked image area.
+// Mobile swipe support: preserve vertical page scrolling and ignore taps on controls.
 let trendPointerStart = null;
-let suppressTrendClick = false;
+let trendSuppressClickUntil = 0;
 trendCarousel?.addEventListener("pointerdown", event => {
-  if (event.pointerType === "mouse" || event.button !== 0) return;
+  if (event.pointerType === "mouse") return;
   if (event.target.closest("button, input, textarea, select")) return;
   trendPointerStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
-  try { trendCarousel.setPointerCapture(event.pointerId); } catch { /* capture may be unavailable */ }
 });
+
 trendCarousel?.addEventListener("pointerup", event => {
-  if (!trendPointerStart) return;
+  if (!trendPointerStart || event.pointerId !== trendPointerStart.pointerId) return;
   const deltaX = event.clientX - trendPointerStart.x;
   const deltaY = event.clientY - trendPointerStart.y;
   trendPointerStart = null;
-  if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-  suppressTrendClick = true;
-  updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
-  window.setTimeout(() => { suppressTrendClick = false; }, 450);
-});
-trendCarousel?.addEventListener("click", event => {
-  if (!suppressTrendClick) return;
-  event.preventDefault();
-  event.stopPropagation();
-}, true);
-trendCarousel?.addEventListener("pointercancel", () => { trendPointerStart = null; });
-trendCarousel?.addEventListener("lostpointercapture", () => { trendPointerStart = null; });
 
+  if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+  trendSuppressClickUntil = Date.now() + 450;
+  updateTrendCarousel(currentTrendIndex + (deltaX < 0 ? 1 : -1));
+});
+
+trendCarousel?.addEventListener("pointercancel", () => {
+  trendPointerStart = null;
+});
+
+trendCarousel?.addEventListener("click", event => {
+  if (Date.now() < trendSuppressClickUntil) {
+    event.preventDefault();
+    event.stopPropagation();
+    trendSuppressClickUntil = 0;
+  }
+}, true);
 
 filterContent(true);
 
