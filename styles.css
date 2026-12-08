@@ -1683,3 +1683,32 @@ body{font-size:16px;line-height:1.75}
     margin:-19px -19px 16px;
   }
 }
+
+
+/* Pantone hero visibility fix: explicit rendered height and direct image sizing */
+.trend-feature-banner{
+  display:block !important;
+  width:100% !important;
+  max-width:1180px !important;
+  height:clamp(180px,26.4vw,312px) !important;
+  min-height:0 !important;
+  aspect-ratio:auto !important;
+  overflow:hidden !important;
+  line-height:0 !important;
+  background:#83d3d1 !important;
+}
+.trend-feature-banner img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  object-fit:contain !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+@media(max-width:650px){
+  .trend-feature-banner{
+    height:clamp(105px,26.4vw,180px) !important;
+    margin:20px auto 30px !important;
+  }
+}
