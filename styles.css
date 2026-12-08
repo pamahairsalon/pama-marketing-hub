@@ -1495,3 +1495,29 @@ select:focus-visible{
   letter-spacing:.04em;
   text-align:center;
 }
+
+
+/* Interaction reliability: keep the navigation operable on compact tablets
+   and phones, not only at the original 650px breakpoint. */
+@media (max-width: 900px) {
+  .site-header { z-index: 30; }
+  .main-nav,
+  .header-link { display: none; }
+  .menu-toggle { display: block; min-width: 44px; min-height: 44px; }
+  .main-nav.mobile-open {
+    display: flex;
+    position: absolute;
+    top: 78px;
+    left: 0;
+    right: 0;
+    z-index: 31;
+    padding: 20px 7%;
+    background: #fff;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 12px 18px rgba(38,54,51,.08);
+  }
+}
+@media (max-width: 680px) {
+  .main-nav.mobile-open { top: 68px; }
+}
