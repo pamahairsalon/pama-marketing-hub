@@ -145,6 +145,7 @@ const graphicCopy = document.querySelector("#graphicCopy");
 const previewDimension = document.querySelector("#previewDimension");
 const graphicContext = graphicCanvas?.getContext("2d");
 let graphicPhotoImage = null;
+let graphicPhotoLoadToken = 0;
 
 const graphicPresets = {
   work: {
@@ -358,6 +359,7 @@ graphicFormat?.addEventListener("change", renderGraphic);
 graphicType?.addEventListener("change", applyGraphicPreset);
 
 graphicPhoto?.addEventListener("change", () => {
+  const loadToken = ++graphicPhotoLoadToken;
   const file = graphicPhoto.files?.[0];
   if (!file) {
     graphicPhotoImage = null;
@@ -374,17 +376,35 @@ graphicPhoto?.addEventListener("change", () => {
     graphicPhoto.value = "";
     return;
   }
+
   const reader = new FileReader();
   reader.onload = () => {
+    if (loadToken !== graphicPhotoLoadToken) return;
     const image = new Image();
     image.onload = () => {
+      if (loadToken !== graphicPhotoLoadToken) return;
+      const pixelCount = image.naturalWidth * image.naturalHeight;
+      if (image.naturalWidth > 8000 || image.naturalHeight > 8000 || pixelCount > 40000000) {
+        showGraphicToast("圖片尺寸過大，請選擇較小的照片。");
+        graphicPhoto.value = "";
+        return;
+      }
       graphicPhotoImage = image;
       renderGraphic();
+      showGraphicToast("照片已載入圖卡。");
     };
-    image.onerror = () => showGraphicToast("圖片讀取失敗，請換一張照片。");
+    image.onerror = () => {
+      if (loadToken !== graphicPhotoLoadToken) return;
+      graphicPhoto.value = "";
+      showGraphicToast("圖片解碼失敗，請換一張照片。");
+    };
     image.src = String(reader.result);
   };
-  reader.onerror = () => showGraphicToast("圖片讀取失敗，請重試。");
+  reader.onerror = () => {
+    if (loadToken !== graphicPhotoLoadToken) return;
+    graphicPhoto.value = "";
+    showGraphicToast("圖片讀取失敗，請重試。");
+  };
   reader.readAsDataURL(file);
 });
 
