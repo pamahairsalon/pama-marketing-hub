@@ -1872,3 +1872,21 @@ body{font-size:16px;line-height:1.75}
 @media(prefers-reduced-motion:reduce){
   .new-year-card{transition:none}
 }
+
+
+/* Separate current trend picks from the preserved topic archive */
+.trend-archive-heading{
+  max-width:1180px;margin:48px auto 20px;padding:24px 0 15px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+  border-top:1px solid rgba(55,91,87,.2);
+}
+.trend-archive-heading .eyebrow{color:#a28b4d;letter-spacing:2px;font-size:10px}
+.trend-archive-heading h3{margin:7px 0;color:#294744;font:500 clamp(21px,2.7vw,29px)/1.4 var(--serif)}
+.trend-archive-heading p{margin:0;color:#78847b;font-size:12px;line-height:1.8}
+.trend-archive-heading>span{flex:none;color:#8c948b;font-size:10px;letter-spacing:1px}
+.trend-archive-grid{opacity:.94}
+.trend-archived{border-top-color:rgba(55,91,87,.28)}
+@media(max-width:600px){
+ .trend-archive-heading{margin-top:32px;align-items:flex-start}
+ .trend-archive-heading>span{padding-top:22px}
+}
