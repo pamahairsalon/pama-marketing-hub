@@ -1712,3 +1712,48 @@ body{font-size:16px;line-height:1.75}
     margin:20px auto 30px !important;
   }
 }
+
+
+/* New Year seasonal toolkit */
+.new-year-hub{
+  padding:clamp(42px,6vw,78px) max(5%,calc((100% - 1180px)/2));
+  background:linear-gradient(145deg,#f4f1e8 0%,#fffaf1 54%,#eef1eb 100%);
+  border-bottom:1px solid rgba(55,91,87,.12);
+}
+.new-year-heading{
+  max-width:1180px;margin:0 auto 28px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+}
+.new-year-heading .eyebrow{color:#a28b4d;letter-spacing:2px;font-size:10px}
+.new-year-heading h2{margin:8px 0 10px;color:#294744;font:500 clamp(27px,3.5vw,42px)/1.35 var(--serif);letter-spacing:1px}
+.new-year-heading>div>p:last-child{margin:0;color:#6e7a72;font-size:13px;line-height:1.9}
+.new-year-stamp{flex:none;padding:13px 18px;border:1px solid rgba(162,139,77,.55);color:#9a8142;font:10px/1.7 Georgia,serif;letter-spacing:2px;text-align:center;transform:rotate(3deg)}
+.new-year-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.new-year-card{min-width:0;padding:25px 23px 22px;background:rgba(255,255,255,.82);border:1px solid rgba(55,91,87,.13);box-shadow:0 10px 30px rgba(41,71,68,.045);display:flex;flex-direction:column}
+.new-year-card-top{display:flex;justify-content:space-between;align-items:center;color:#a28b4d;font:10px Georgia,serif;letter-spacing:1.7px}
+.new-year-icon{font-size:20px;color:#375b57}
+.new-year-card-label{margin:21px 0 6px;color:#89948a;font-size:9px;letter-spacing:1.8px}
+.new-year-card h3{margin:0;color:#294744;font:500 23px/1.45 var(--serif);letter-spacing:1px}
+.new-year-card-desc{margin:9px 0 19px;color:#6e7a72;font-size:12px;line-height:1.9}
+.new-year-copy{padding:15px;background:#f7f5ef;border-left:2px solid #dfb743}
+.new-year-copy>b,.new-year-tip>b{display:block;color:#375b57;font-size:11px;letter-spacing:.5px}
+.new-year-copy p{margin:8px 0 13px;color:#53645b;font-size:12px;line-height:1.9}
+.new-year-copy .copy-button{font-size:11px}
+.new-year-tip{margin-top:auto;padding:17px 2px 0}
+.new-year-tip span{display:block;margin-top:6px;color:#78847b;font-size:11px;line-height:1.85}
+.new-year-ideas{display:grid;gap:0}
+.new-year-ideas>div{padding:12px 0;border-top:1px solid rgba(55,91,87,.12)}
+.new-year-ideas b{display:block;color:#375b57;font-size:12px}
+.new-year-ideas span{display:block;margin-top:4px;color:#78847b;font-size:11px;line-height:1.8}
+.new-year-footnote{max-width:1180px;margin:19px auto 0;color:#8b938b;font-size:10px;line-height:1.8}
+@media(max-width:900px){.new-year-grid{grid-template-columns:1fr 1fr}.new-year-card:last-child{grid-column:1/-1}}
+@media(max-width:600px){
+ .new-year-hub{padding:38px 5% 34px}
+ .new-year-heading{align-items:flex-start;margin-bottom:22px}
+ .new-year-heading h2{font-size:29px}
+ .new-year-heading>div>p:last-child{font-size:11px}
+ .new-year-stamp{padding:9px 10px;font-size:8px;letter-spacing:1px}
+ .new-year-grid{grid-template-columns:1fr;gap:13px}
+ .new-year-card{padding:21px 18px}
+ .new-year-card:last-child{grid-column:auto}
+ .new-year-card h3{font-size:21px}
+}
