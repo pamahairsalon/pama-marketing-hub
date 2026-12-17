@@ -1890,3 +1890,11 @@ body{font-size:16px;line-height:1.75}
  .trend-archive-heading{margin-top:32px;align-items:flex-start}
  .trend-archive-heading>span{padding-top:22px}
 }
+
+
+/* One chronological trend list; older topics are expandable to keep the page short. */
+.trend-more-wrap{display:flex;justify-content:center;margin:20px auto 0;}
+.trend-more-button{border:1px solid rgba(55,91,87,.25);background:transparent;color:var(--green);padding:10px 20px;font:500 12px var(--sans);letter-spacing:.5px;cursor:pointer;transition:background .2s,border-color .2s;}
+.trend-more-button:hover{background:#f4f6f1;border-color:var(--gold);}
+.trend-topic[data-older-topic="true"][hidden]{display:none!important;}
+@media(min-width:901px){.trend-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.trend-topic .trend-thumb{height:165px;min-height:165px}.trend-topic .trend-thumb-link,.trend-topic .trend-thumb img{min-height:165px}}
