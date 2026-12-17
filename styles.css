@@ -1757,3 +1757,13 @@ body{font-size:16px;line-height:1.75}
  .new-year-card:last-child{grid-column:auto}
  .new-year-card h3{font-size:21px}
 }
+
+
+/* Compact rotating copy controls for seasonal toolkit */
+.new-year-copy>b{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.new-year-version{color:#a28b4d;font:9px Georgia,serif;letter-spacing:1px}
+.new-year-copy-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.new-year-copy-actions .copy-button{padding:0;border:0;background:transparent;color:#375b57;font-weight:600}
+.new-year-refresh{padding:5px 8px;border:1px solid rgba(55,91,87,.22);background:transparent;color:#6e7a72;font:10px var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.new-year-refresh:hover{background:#375b57;color:#fff;border-color:#375b57}
+.new-year-refresh span{margin-left:3px;font-size:13px}
