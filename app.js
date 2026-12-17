@@ -97,6 +97,35 @@ document.querySelectorAll("[data-copy]").forEach(button => button.addEventListen
   toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
 }));
 
+// New Year copy variations: rotate the displayed copy without increasing page length.
+const newYearCopySets = {
+  booking: [
+    "新年腳步近了，想換個髮型迎接新年的朋友，記得提早安排時間！如果已經有想做的造型，也可以先傳照片給我，一起討論適合的方向與預約時段。",
+    "年前想整理頭髮的朋友，可以開始規劃囉！剪髮、染髮、燙髮或護髮，都歡迎先和我聊聊。提早預約比較好安排，也能留時間好好討論想要的造型。",
+    "準備好用新造型迎接新年了嗎？年前預約即將進入忙碌時段，建議先確認想整理的項目與日期，私訊我幫你看看合適的安排。"
+  ],
+  post: [
+    "新的一年，從喜歡的樣子開始。這次替髮型整理了線條與細節，讓整體看起來更俐落，也更貼近日常的自己。年前想做點改變，歡迎和我聊聊你的想法。",
+    "過年前，替自己留一點整理的時間。無論是剪去厚重感、調整髮色，還是讓髮絲多一點光澤，適合自己的改變，就是最剛好的新年儀式感。",
+    "最近完成一款很適合日常的造型！從輪廓、線條到整理方式，都依照個人髮況與習慣調整。想在新年前換個心情，歡迎帶著喜歡的參考照片來討論。"
+  ]
+};
+const newYearCopyIndex = {booking:0,post:0};
+document.querySelectorAll("[data-cycle]").forEach(button => button.addEventListener("click", () => {
+  const key = button.dataset.cycle;
+  const options = newYearCopySets[key];
+  if (!options) return;
+  newYearCopyIndex[key] = (newYearCopyIndex[key] + 1) % options.length;
+  const number = String(newYearCopyIndex[key] + 1).padStart(2, "0");
+  const text = options[newYearCopyIndex[key]];
+  const target = document.querySelector(key === "booking" ? "#bookingCopyText" : "#postCopyText");
+  const copyButton = document.querySelector(key === "booking" ? "#bookingCopyButton" : "#postCopyButton");
+  const version = document.querySelector(key === "booking" ? "#bookingVersion" : "#postVersion");
+  if (target) target.textContent = text;
+  if (copyButton) copyButton.dataset.copy = text;
+  if (version) version.textContent = number + " / 03";
+}));
+
 const menuButton = document.querySelector(".menu-toggle");
 menuButton?.addEventListener("click", () => {
   const nav = document.querySelector("#mainNav");
