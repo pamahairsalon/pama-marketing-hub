@@ -9,6 +9,15 @@ const careFilters = [...document.querySelectorAll(".care-filter")];
 let postCategory = "作品分享";
 let careCategory = "服務後關心";
 
+const trendMoreButton = document.querySelector("#trendMoreButton");
+let showOlderTopics = false;
+trendMoreButton?.addEventListener("click", () => {
+  showOlderTopics = !showOlderTopics;
+  trendMoreButton.setAttribute("aria-expanded", String(showOlderTopics));
+  trendMoreButton.innerHTML = showOlderTopics ? '收合較早話題 <span aria-hidden="true">−</span>' : '展開更多話題（4） <span aria-hidden="true">＋</span>';
+  filterContent(false);
+});
+
 function filterContent(resetScroll = true) {
   const query = (searchInput?.value || "").trim().toLocaleLowerCase();
 
@@ -23,10 +32,12 @@ function filterContent(resetScroll = true) {
   });
 
   trendCards.forEach(card => {
-    card.hidden = Boolean(query) && !card.textContent.toLocaleLowerCase().includes(query);
+    const matches = !query || card.textContent.toLocaleLowerCase().includes(query);
+    card.hidden = !matches || (!query && card.dataset.olderTopic === "true" && !showOlderTopics);
   });
 
   if (trendEmpty) trendEmpty.hidden = trendCards.some(card => !card.hidden);
+  if (trendMoreButton) trendMoreButton.hidden = Boolean(query);
 
   const postCount = contentCards.filter(card => card.dataset.kind === "post" && !card.hidden).length;
   const careCount = contentCards.filter(card => card.dataset.kind === "care" && !card.hidden).length;
