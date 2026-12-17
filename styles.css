@@ -1767,3 +1767,108 @@ body{font-size:16px;line-height:1.75}
 .new-year-refresh{padding:5px 8px;border:1px solid rgba(55,91,87,.22);background:transparent;color:#6e7a72;font:10px var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .new-year-refresh:hover{background:#375b57;color:#fff;border-color:#375b57}
 .new-year-refresh span{margin-left:3px;font-size:13px}
+
+
+/* Lunar New Year edition — festive accents with a restrained PAMA editorial palette */
+.new-year-hub{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding-top:clamp(48px,6.5vw,86px);
+  padding-bottom:clamp(48px,6.5vw,82px);
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(223,183,67,.14),transparent 26%),
+    radial-gradient(ellipse at 94% 78%,rgba(160,57,48,.055),transparent 24%),
+    linear-gradient(145deg,#f5f0e5 0%,#fffaf1 48%,#f0eee5 100%);
+  border-top:1px solid rgba(162,139,77,.25);
+}
+.new-year-hub::before{
+  content:"";
+  position:absolute;z-index:-1;inset:0 0 auto;height:9px;
+  background:linear-gradient(90deg,#375b57 0 42%,#dfb743 42% 58%,#9b463d 58% 72%,#375b57 72% 100%);
+  opacity:.9;
+}
+.new-year-hub::after{
+  content:"春";
+  position:absolute;z-index:-1;right:max(3%,calc((100% - 1350px)/2));top:24px;
+  width:clamp(92px,11vw,148px);aspect-ratio:1;
+  display:grid;place-items:center;
+  border:1px solid rgba(162,139,77,.25);border-radius:50%;
+  color:rgba(162,139,77,.12);
+  font:500 clamp(56px,8vw,100px)/1 var(--serif);
+  transform:rotate(12deg);
+}
+.new-year-heading{
+  position:relative;
+  padding:clamp(22px,3.2vw,38px) clamp(22px,3.2vw,40px);
+  margin-bottom:24px;
+  color:#fffaf1;
+  background:
+    radial-gradient(circle at 88% 15%,rgba(223,183,67,.17),transparent 23%),
+    linear-gradient(112deg,#294744 0%,#375b57 72%,#496a60 100%);
+  border:1px solid rgba(223,183,67,.42);
+  box-shadow:0 12px 32px rgba(41,71,68,.12);
+}
+.new-year-heading::after{
+  content:"";
+  position:absolute;right:clamp(135px,17vw,220px);top:0;bottom:0;width:1px;
+  background:linear-gradient(transparent,rgba(223,183,67,.35),transparent);
+}
+.new-year-heading .eyebrow{color:#e5c879;letter-spacing:2.4px}
+.new-year-heading h2{color:#fffaf1;letter-spacing:2px}
+.new-year-heading>div>p:last-child{color:rgba(255,250,241,.76)}
+.new-year-stamp{
+  position:relative;
+  padding:16px 19px;
+  border:1px solid rgba(223,183,67,.72);
+  color:#f0d58c;
+  background:rgba(255,250,241,.045);
+  font-size:10px;letter-spacing:2.2px;
+  transform:rotate(0);
+}
+.new-year-stamp::before,.new-year-stamp::after{
+  content:"";position:absolute;left:50%;width:5px;height:5px;
+  border:1px solid #dfb743;border-radius:50%;transform:translateX(-50%);
+}
+.new-year-stamp::before{top:5px}
+.new-year-stamp::after{bottom:5px}
+.new-year-card{
+  position:relative;
+  background:rgba(255,253,248,.94);
+  border:1px solid rgba(55,91,87,.16);
+  border-top:3px solid #dfb743;
+  box-shadow:0 12px 30px rgba(41,71,68,.065);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.new-year-card:nth-child(2){border-top-color:#9b463d}
+.new-year-card:nth-child(3){border-top-color:#375b57}
+.new-year-card::after{
+  content:"";
+  position:absolute;right:14px;top:14px;width:24px;height:24px;
+  border:1px solid rgba(162,139,77,.19);border-radius:50%;
+  pointer-events:none;
+}
+.new-year-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(41,71,68,.1)}
+.new-year-card-top{color:#9b463d}
+.new-year-card:nth-child(2) .new-year-card-top{color:#a28b4d}
+.new-year-card-label{color:#9b463d}
+.new-year-copy{
+  background:linear-gradient(135deg,#f7f3e9,#fbf8f0);
+  border-left:2px solid #b34f42;
+}
+.new-year-card:nth-child(2) .new-year-copy{border-left-color:#dfb743}
+.new-year-copy>b,.new-year-tip>b{color:#375b57}
+.new-year-refresh{border-color:rgba(155,70,61,.28);color:#8c4941}
+.new-year-refresh:hover{background:#9b463d;border-color:#9b463d;color:#fffaf1}
+.new-year-footnote{color:#8b8170}
+@media(max-width:600px){
+  .new-year-hub{padding-top:38px}
+  .new-year-hub::after{right:4%;top:20px;width:76px;font-size:54px}
+  .new-year-heading{padding:24px 18px}
+  .new-year-heading::after{display:none}
+  .new-year-stamp{padding:12px 10px;font-size:8px}
+  .new-year-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .new-year-card{transition:none}
+}
